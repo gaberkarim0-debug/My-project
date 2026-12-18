@@ -57,19 +57,20 @@ export default function OTP() {
     return;
   }
   try{
-    const data = await verifyOtpCode({ email, otp: code });
-    toast.success(data.message || "OTP verified successfully");
-    const type = location.state?.type;
-
-    if(type=="register"){
+    const res = await verifyOtpCode({ email, otp: code });
+    if(res.data.message) {
       navigate("/Login")
-    }else{
-    navigate("/ResetPassword", { state: { email, otp: code } });
+    toast.success(res.data.message);
+    } else {
+      navigate ("/register")
+      toast.loading("Changing Email...", {
+      position: "top-left",
+      duration: 1000,
+    });
     }
   }
   catch(error){
-    toast.error( error?.response?.data?.message || error.message || "Invalid verification code");
-   
+    toast.error( error?.response?.data?.message || "Invalid verification code");
   }
 } 
 
